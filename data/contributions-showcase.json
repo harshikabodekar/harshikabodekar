@@ -1,0 +1,11 @@
+[
+  ["gemini", "Gemini CLI", "PR REVIEW", "Verified saved-session fix", "https://github.com/google-gemini/gemini-cli/pull/30732#pullrequestreview-6298128230"],
+  ["microsoft", "Microsoft VS Code", "OPEN FIX PR", "Copilot chat controls", "https://github.com/microsoft/vscode/pull/353141"],
+  ["anthropic", "Anthropic", "PR REVIEW", "Linux path edge case", "https://github.com/anthropics/claude-agent-sdk-python/pull/1496#discussion_r4851493242"],
+  ["hf-download", "Hugging Face", "CLOSED FEATURE PR", "Direct file URLs", "https://github.com/huggingface/huggingface_hub/pull/5565"],
+  ["hf-jobs", "Hugging Face Jobs", "PR REVIEW", "CLI flag pass-through", "https://github.com/huggingface/huggingface_hub/pull/5547#pullrequestreview-6254416403"],
+  ["promptfoo", "Promptfoo", "PR REVIEW", "Script override test case", "https://github.com/promptfoo/promptfoo/pull/12852#pullrequestreview-6284644102"],
+  ["public-apis", "Public APIs", "OPEN PR", "Bhashini API listing", "https://github.com/public-apis/public-apis/pull/6630"],
+  ["kana-dojo", "Kana Dojo", "MERGED PR", "New entry on Japanese culture", "https://github.com/lingdojo/kana-dojo/pull/25745"],
+  ["fork-commit-merge", "Fork, Commit, Merge", "MERGED PRs", "Exercises and starter fixes", "https://github.com/fork-commit-merge/fork-commit-merge/pulls?q=is%3Apr+author%3Aharshikabodekar"]
+]

@@ -1,0 +1,36 @@
+name: Refresh profile cards
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '50 0 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: profile-cards
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'harshikabodekar/harshikabodekar' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+      - name: Read public contribution data and redraw only the two charts
+        run: python3 scripts/render_readme_cards.py --refresh --stats-only
+      - name: Publish updated charts only if they changed
+        shell: bash
+        run: |
+          git add cards/heatmap.svg cards/activity.svg data/contributions.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh public GitHub contribution cards"
+          git push origin HEAD:refs/heads/main
