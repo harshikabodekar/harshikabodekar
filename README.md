@@ -18,6 +18,12 @@
 ![](https://nirzak-streak-stats.vercel.app/?user=harshikabodekar&theme=cobalt&hide_border=false)<br/>
 ![](https://github-readme-stats.vercel.app/api/top-langs/?username=harshikabodekar&theme=cobalt&hide_border=false&include_all_commits=false&count_private=false&layout=compact)
 
+### 🐟 Git koi
+
+<img src="koi/koi.gif" width="256" alt="Animated pixel-art koi based on my public GitHub activity" />
+
+Made with [Git koi](https://github.com/yalongwastaken/git-koi).
+
 ### ✍️ Random Dev Quote
 ![](https://quotes-github-readme.vercel.app/api?type=horizontal&theme=merko)
 

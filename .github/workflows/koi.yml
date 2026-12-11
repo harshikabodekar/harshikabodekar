@@ -1,0 +1,84 @@
+name: Update profile koi
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 0 * * *'
+
+permissions: {}
+
+concurrency:
+  group: profile-koi
+  cancel-in-progress: false
+
+jobs:
+  render:
+    if: github.repository == 'harshikabodekar/harshikabodekar' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Fetch and verify Git koi 1.0.2
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 2 \
+            https://github.com/yalongwastaken/git-koi/releases/download/v1.0.2/git-koi-1.0.2-x86_64-unknown-linux-musl.tar.gz \
+            --output "$RUNNER_TEMP/git-koi.tar.gz"
+          printf '%s  %s\n' '2e5ea416ff3667685516b47a8091037ca3c1878267f19b26446a2c41431a776d' "$RUNNER_TEMP/git-koi.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/git-koi.tar.gz" -C "$RUNNER_TEMP"
+      - name: Draw the koi from public activity
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          koi="$RUNNER_TEMP/git-koi-1.0.2-x86_64-unknown-linux-musl/git-koi"
+          "$koi" collect harshikabodekar --output "$RUNNER_TEMP/koi-snapshot.json"
+          env -u GH_TOKEN "$koi" render "$RUNNER_TEMP/koi-snapshot.json" --output-dir koi --body asagi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: koi-image
+          path: koi/koi.gif
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: koi-image
+          path: koi
+      - name: Update only the profile GIF if it changed
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          gif = Path('koi/koi.gif').read_bytes()
+          assert 13 < len(gif) <= 1_000_000 and gif[:6] in (b'GIF87a', b'GIF89a')
+          assert (int.from_bytes(gif[6:8], 'little'), int.from_bytes(gif[8:10], 'little')) == (512, 512)
+          PY
+          endpoint="repos/$GITHUB_REPOSITORY/contents/koi/koi.gif"
+          old_sha=""
+          if gh api "$endpoint?ref=main" > previous.json 2> previous.err; then
+            if jq -r '.content' previous.json | base64 --decode | cmp -s koi/koi.gif -; then
+              echo "Koi unchanged"
+              exit 0
+            fi
+            old_sha="$(jq -er '.sha' previous.json)"
+          elif grep -q '(HTTP 404)' previous.err; then
+            :
+          else
+            cat previous.err >&2
+            exit 1
+          fi
+          jq -n --rawfile content <(base64 -w0 koi/koi.gif) \
+            --arg sha "$old_sha" \
+            '{message: "Refresh profile koi animation", branch: "main", content: $content} + (if $sha == "" then {} else {sha: $sha} end)' |
+            gh api --method PUT "$endpoint" --input -
